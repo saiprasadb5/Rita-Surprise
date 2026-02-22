@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SURPRISE</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI',sans-serif;
+    background:#0f0c29;
+    color:white;
+    text-align:center;
+    overflow-x:hidden;
+}
+
+/* 🌌 Background */
+#background{
+    position:fixed;
+    width:100%;
+    height:100%;
+    top:0;
+    left:0;
+    z-index:-1;
+    background:radial-gradient(circle at 30% 30%, rgba(255,0,150,0.2), transparent 40%),
+               radial-gradient(circle at 70% 60%, rgba(0,200,255,0.15), transparent 40%);
+}
+
+/* ✨ Stars */
+.star{
+    position:absolute;
+    width:2px;
+    height:2px;
+    background:white;
+    border-radius:50%;
+    animation:twinkle 2s infinite alternate;
+}
+@keyframes twinkle{
+    from{opacity:0.3;}
+    to{opacity:1;}
+}
+
+/* Loading + Enter */
+#loadingScreen, #enterScreen{
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:black;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    z-index:1000;
+}
+#enterScreen{
+    display:none;
+    cursor:pointer;
+    animation:pulse 2s infinite;
+}
+@keyframes pulse{
+    0%{text-shadow:0 0 10px #ff4da6;}
+    50%{text-shadow:0 0 25px #ff0066;}
+    100%{text-shadow:0 0 10px #ff4da6;}
+}
+
+/* Progress bar */
+#progressBar{
+    width:200px;
+    height:10px;
+    background:#333;
+    border-radius:5px;
+    overflow:hidden;
+    margin-top:20px;
+}
+#progress{
+    width:0%;
+    height:100%;
+    background:#ff0066;
+}
+
+/* Heading */
+h1{
+    margin-top:60px;
+    font-size:48px;
+    font-family:'Great Vibes',cursive;
+    text-shadow:0 0 15px #ff4da6,0 0 30px #ff0066;
+}
+
+/* Slideshow FIXED */
+.slideshow{
+    position:relative;
+    width:350px;
+    height:450px;
+    margin:20px auto;
+}
+.slideshow img{
+    position:absolute;
+    max-width:100%;
+    max-height:100%;
+    border-radius:15px;
+    box-shadow:0 0 20px rgba(255,0,150,0.6);
+    opacity:0;
+    transition:opacity 1s;
+}
+.slideshow img.active{
+    opacity:1;
+    position:relative;
+}
+
+/* Caption */
+.caption{
+    margin-top:15px;
+    min-height:24px;
+    color:#ffb3d9;
+}
+
+/* Buttons */
+.btn{
+    padding:12px 25px;
+    border:none;
+    border-radius:25px;
+    background:#ff0066;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    margin:10px;
+}
+
+/* Proposal screen */
+#proposalScreen{
+    position:fixed;
+    width:100%;
+    height:100%;
+    top:0;
+    left:0;
+    background:black;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    z-index:2000;
+}
+
+#yesBtn,#noBtn{
+    padding:15px 35px;
+    border:none;
+    border-radius:40px;
+    font-size:20px;
+    margin:10px;
+    cursor:pointer;
+}
+#yesBtn{background:#ff0066;color:white;}
+#noBtn{background:grey;color:white;position:relative;}
+
+/* Hearts */
+.heart{
+    position:fixed;
+    top:-10px;
+    font-size:20px;
+    animation:fall linear forwards;
+}
+@keyframes fall{
+    to{transform:translateY(100vh);opacity:0;}
+}
+</style>
+</head>
+
+<body>
+
+<div id="background"></div>
+
+<div id="loadingScreen">
+    <h2>Loading Our Memories... 🌙</h2>
+    <div id="progressBar"><div id="progress"></div></div>
+</div>
+
+<div id="enterScreen">
+    <h2>Tap To Enter Our Universe 💫</h2>
+</div>
+
+<h1>💝🥳💌Happy 1 Year Anniversary Kannamaa 💌🥳💝</h1>
+
+<h2>Our Memories 💫</h2>
+
+<div class="slideshow">
+    <img src="photo1.jpg" class="active">
+    <img src="photo2.jpg">
+    <img src="photo3.jpg">
+    <img src="photo4.jpg">
+    <img src="photo5.jpg">
+    <img src="photo6.jpg">
+    <img src="photo7.jpg">
+    <img src="photo8.jpg">
+    <img src="photo9.jpg">
+
+</div>
+
+<div class="caption" id="captionText"></div>
+
+<div>
+    <button class="btn" onclick="openHeart()">Open My Heart 💖</button>
+    <button class="btn" onclick="startCountdown()">Final Surprise 💍</button>
+</div>
+
+<div id="proposalScreen">
+    <h2 id="proposalText">Preparing something important...</h2>
+    <div id="proposalButtons" style="display:none;">
+        <button id="yesBtn" onclick="finalLove()">YES ❤️</button>
+        <button id="noBtn" onclick="moveNo()">NO 😜</button>
+    </div>
+</div>
+
+<audio id="music" src="music.mp3"></audio>
+
+<script>
+
+/* Create stars */
+for(let i=0;i<120;i++){
+    let star=document.createElement("div");
+    star.className="star";
+    star.style.left=Math.random()*100+"%";
+    star.style.top=Math.random()*100+"%";
+    document.getElementById("background").appendChild(star);
+}
+
+/* Loading */
+let progress=0;
+let loader=setInterval(()=>{
+    progress+=10;
+    document.getElementById("progress").style.width=progress+"%";
+    if(progress>=100){
+        clearInterval(loader);
+        document.getElementById("loadingScreen").style.display="none";
+        document.getElementById("enterScreen").style.display="flex";
+    }
+},200);
+
+/* Enter + Music */
+document.getElementById("enterScreen").addEventListener("click",function(){
+    document.getElementById("music").play();
+    this.style.display="none";
+});
+
+/* Slideshow */
+let slides=document.querySelectorAll(".slideshow img");
+let current=0;
+
+let captions=[
+"This day felt like a movie ❤️",
+"One of my favorite memories 🌙",
+"You smiling = my weakness 💫",
+"This was perfect ✨",
+"Pure happiness 💖",
+"I’d relive this forever",
+"My favorite person",
+"Forever energy"
+];
+
+function updateCaption(){
+    document.getElementById("captionText").innerHTML=
+        captions[Math.floor(Math.random()*captions.length)];
+}
+updateCaption();
+
+setInterval(()=>{
+    slides[current].classList.remove("active");
+    current=(current+1)%slides.length;
+    slides[current].classList.add("active");
+    updateCaption();
+},3000);
+
+/* Open Heart */
+function openHeart(){
+    createHearts();
+    alert("In every lifetime, I choose you ❤️");
+}
+
+/* Proposal */
+function startCountdown(){
+    let screen=document.getElementById("proposalScreen");
+    let text=document.getElementById("proposalText");
+    let buttons=document.getElementById("proposalButtons");
+
+    screen.style.display="flex";
+    let count=3;
+    text.innerHTML=count;
+
+    let interval=setInterval(()=>{
+        count--;
+        if(count>0){
+            text.innerHTML=count;
+        }else{
+            clearInterval(interval);
+            text.innerHTML="Rita... Will You Stay With Me Forever? ❤️";
+            buttons.style.display="block";
+        }
+    },1000);
+}
+
+/* YES NO logic */
+let noClicks=0;
+let yesSize=20;
+let noTexts=["Are you sure?","Think again 😏","Wrong choice","Last chance","Okay fine 😂"];
+
+function moveNo(){
+    noClicks++;
+    let noBtn=document.getElementById("noBtn");
+    noBtn.style.position="absolute";
+    noBtn.style.left=Math.random()*80+"%";
+    noBtn.style.top=Math.random()*80+"%";
+    yesSize+=10;
+    document.getElementById("yesBtn").style.fontSize=yesSize+"px";
+    if(noClicks<=noTexts.length){
+        noBtn.innerHTML=noTexts[noClicks-1];
+    }
+    if(noClicks>=5){
+        noBtn.style.display="none";
+    }
+}
+
+function finalLove(){
+    document.body.innerHTML="<h1 style='margin-top:40vh;font-size:50px;text-shadow:0 0 20px #ff4da6;'>Forever Begins With You 💝🌙</h1>";
+    setInterval(createHearts,1500);
+}
+
+/* Hearts */
+function createHearts(){
+    for(let i=0;i<25;i++){
+        let heart=document.createElement("div");
+        heart.className="heart";
+        heart.innerHTML="❤️";
+        heart.style.left=Math.random()*100+"vw";
+        heart.style.animationDuration=(Math.random()*3+2)+"s";
+        document.body.appendChild(heart);
+        setTimeout(()=>heart.remove(),5000);
+    }
+}
+
+</script>
+
+</body>
+</html>
